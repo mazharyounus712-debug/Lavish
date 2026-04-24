@@ -1,0 +1,227 @@
+{# templates/bookings.html - My Bookings Page #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Lavish Men's Salon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #030507; 
+            color: #eceef2; 
+            padding-top: 100px; 
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        h1 { 
+            text-align: center; 
+            margin-bottom: 40px; 
+        }
+        h1 span { 
+            color: #a855f7; 
+        }
+        .booking-card { 
+            background: rgba(10,10,18,0.8); 
+            border-radius: 20px; 
+            padding: 25px; 
+            margin-bottom: 20px; 
+            border: 1px solid rgba(168,85,247,0.2);
+            transition: transform 0.3s ease;
+        }
+        .booking-card:hover {
+            transform: translateY(-5px);
+            border-color: #a855f7;
+        }
+        .booking-status { 
+            display: inline-block; 
+            padding: 5px 15px; 
+            border-radius: 20px; 
+            font-size: 0.8rem; 
+            font-weight: 600; 
+        }
+        .status-pending { 
+            background: #f59e0b; 
+            color: #000; 
+        }
+        .status-confirmed { 
+            background: #10b981; 
+            color: #fff; 
+        }
+        .status-completed { 
+            background: #3b82f6; 
+            color: #fff; 
+        }
+        .status-cancelled { 
+            background: #ef4444; 
+            color: #fff; 
+        }
+        .cancel-btn { 
+            background: #ef4444; 
+            color: white; 
+            padding: 8px 20px; 
+            border-radius: 25px; 
+            text-decoration: none; 
+            font-size: 0.85rem; 
+            margin-top: 15px; 
+            display: inline-block;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .cancel-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+        .back-btn { 
+            background: #a855f7; 
+            color: white; 
+            padding: 10px 25px; 
+            border-radius: 30px; 
+            text-decoration: none; 
+            display: inline-block; 
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #7e22ce;
+            transform: translateX(-5px);
+        }
+        .ref-code { 
+            font-family: monospace; 
+            font-size: 1.2rem; 
+            color: #a855f7; 
+            font-weight: bold;
+        }
+        .no-bookings {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(10,10,18,0.6);
+            border-radius: 20px;
+            margin-top: 40px;
+        }
+        .no-bookings a {
+            color: #a855f7;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .no-bookings a:hover {
+            text-decoration: underline;
+        }
+        .booking-detail {
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+        .booking-detail strong {
+            color: #c084fc;
+            min-width: 100px;
+            display: inline-block;
+        }
+        hr {
+            border-color: rgba(168,85,247,0.2);
+            margin: 15px 0;
+        }
+        @media (max-width: 768px) {
+            body { padding-top: 80px; }
+            .container { padding: 15px; }
+            .booking-card { padding: 18px; }
+            .booking-detail strong { min-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        <h1>My <span>Bookings</span></h1>
+        
+        {% if bookings and bookings|length > 0 %}
+            {% for booking in bookings %}
+            <div class="booking-card">
+                <div class="booking-detail">
+                    <strong>Reference:</strong> 
+                    <span class="ref-code">{{ booking.booking_ref }}</span>
+                </div>
+                <div class="booking-detail">
+                    <strong>Service:</strong> 
+                    {{ booking.service }}
+                </div>
+                <div class="booking-detail">
+                    <strong>Barber:</strong> 
+                    {{ booking.barber if booking.barber else 'Any Barber' }}
+                </div>
+                <div class="booking-detail">
+                    <strong>Date:</strong> 
+                    {{ booking.date }} at {{ booking.time_slot }}
+                </div>
+                <div class="booking-detail">
+                    <strong>Status:</strong> 
+                    <span class="booking-status status-{{ booking.status }}">
+                        {{ booking.status|upper }}
+                    </span>
+                </div>
+                {% if booking.special_requests %}
+                <div class="booking-detail">
+                    <strong>Special Requests:</strong> 
+                    {{ booking.special_requests }}
+                </div>
+                {% endif %}
+                <hr>
+                <div class="booking-detail">
+                    <strong>Booked on:</strong> 
+                    {{ booking.created_at.strftime('%B %d, %Y at %I:%M %p') if booking.created_at else 'N/A' }}
+                </div>
+                
+                {% if booking.status == 'pending' %}
+                    <a href="{{ url_for('cancel_booking', ref=booking.booking_ref) }}" 
+                       class="cancel-btn" 
+                       onclick="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');">
+                        <i class="fas fa-times-circle"></i> Cancel Booking
+                    </a>
+                {% elif booking.status == 'confirmed' %}
+                    <p style="margin-top: 15px; color: #10b981; font-size: 0.85rem;">
+                        <i class="fas fa-check-circle"></i> Your booking is confirmed! We'll see you soon.
+                    </p>
+                {% elif booking.status == 'completed' %}
+                    <p style="margin-top: 15px; color: #3b82f6; font-size: 0.85rem;">
+                        <i class="fas fa-star"></i> Service completed! Thank you for choosing us.
+                    </p>
+                {% elif booking.status == 'cancelled' %}
+                    <p style="margin-top: 15px; color: #ef4444; font-size: 0.85rem;">
+                        <i class="fas fa-ban"></i> This booking has been cancelled.
+                    </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-bookings">
+                <i class="fas fa-calendar-times" style="font-size: 3rem; color: #a855f7; margin-bottom: 20px; display: block;"></i>
+                <p style="font-size: 1.1rem; margin-bottom: 15px;">No bookings found.</p>
+                <p><a href="{{ url_for('index') }}#bookingSection">📅 Book an appointment now →</a></p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Simple JavaScript for additional functionality -->
+    <script>
+        // Add any client-side validation if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth animation for cancel buttons
+            const cancelBtns = document.querySelectorAll('.cancel-btn');
+            cancelBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // Confirm is already in onclick, this is just extra styling
+                    console.log('Cancel button clicked');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
